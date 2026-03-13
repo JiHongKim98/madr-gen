@@ -11,7 +11,7 @@ Analyze the current Claude Code session to detect architectural decisions and su
 
 - `/madr` - Analyze current session and suggest ADR updates (interactive)
 - `/madr scan` - Quick scan without interactive selection
-- `/madr init` - Initialize docs/decisions/ directory with ADR index
+- `/madr init` - Initialize docs/decisions/ directory and inject setup block into CLAUDE.md
 
 ## Execution
 

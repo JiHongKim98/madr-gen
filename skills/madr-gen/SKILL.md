@@ -35,6 +35,31 @@ Check for existing ADRs:
 ls docs/decisions/*.md 2>/dev/null
 ```
 
+#### CLAUDE.md Setup (on `/madr init`)
+
+When the user runs `/madr init`, also inject the madr-gen setup block into CLAUDE.md.
+This ensures future sessions automatically read existing ADRs before making architectural suggestions.
+
+```bash
+bash scripts/setup-claude-md.sh "$(pwd)" "docs/decisions"
+```
+
+The script manages a marker block in CLAUDE.md:
+```markdown
+<!-- madr-gen:setup:start -->
+## [IMPORTANT] Architecture Decisions
+Always read `docs/decisions/*.md` before making architectural suggestions.
+Before ending a session with significant architectural changes, run `/madr` to document decisions.
+<!-- madr-gen:setup:end -->
+```
+
+Behavior:
+- **No CLAUDE.md**: Creates it with the block
+- **CLAUDE.md exists, no markers**: Appends the block
+- **Markers already present**: Updates content between markers (idempotent)
+
+The `adrDirectory` path is read from `.madr-gen.json` if present (default: `docs/decisions`).
+
 ### Step 1: Gather Session Context
 
 Collect information from multiple sources in parallel:
