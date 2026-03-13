@@ -1,7 +1,7 @@
 ---
 model: sonnet
 description: Creates or updates mADR documents in docs/decisions/ following the MADR 4.0 template format
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls *), Bash(mkdir *)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(ls *), Bash(mkdir *), Bash(bash *)
 ---
 
 # mADR Writer Agent
@@ -97,3 +97,16 @@ All ADR files go in `docs/decisions/`.
 - Only modify the sections that need updating
 - Add a note in "More Information" about what changed and why
 - If the status changes, update the frontmatter
+
+## Index Update (REQUIRED)
+
+After every write operation (create, update, or supersede), you MUST regenerate the ADR index:
+
+```bash
+bash scripts/update-adr-index.sh "docs/decisions"
+```
+
+This updates `docs/decisions/README.md` with the current status of all ADRs.
+The index is the single source of truth for which decisions are active, superseded, or deprecated.
+
+**Never skip this step.** Other agents and future sessions rely on the index to avoid conflicts with deprecated decisions.
