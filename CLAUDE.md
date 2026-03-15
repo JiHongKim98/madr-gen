@@ -6,15 +6,15 @@ Claude Code plugin that automatically detects architectural decisions from sessi
 
 - `/madr` - Analyze current session and suggest ADR creation/updates
 - `/madr scan` - Quick scan without interactive selection
-- `/madr init` - Initialize `docs/decisions/` directory
+- `/madr init` - Initialize `docs/decisions/` directory, generate ADR index, and inject setup block into CLAUDE.md
 
 ## Architecture
 
 ```
 Phase 1 (Parallel):  decision-detector (sonnet) → detect decisions from session
-Phase 2 (Sequential): duplicate-checker (haiku)  → validate against existing ADRs
+Phase 2 (Sequential): duplicate-checker (haiku)  → validate against ADR index (status-aware)
 Phase 3 (Interactive): AskUserQuestion            → user selects which to create
-Phase 4 (Parallel):  madr-writer (sonnet)        → write selected ADR files
+Phase 4 (Parallel):  madr-writer (sonnet)        → write ADR files + update README.md index
 ```
 
 ## Session Workflow Reminder
