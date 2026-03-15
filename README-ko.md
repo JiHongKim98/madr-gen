@@ -56,7 +56,7 @@ Claude Code는 플러그인 시스템을 내장하고 있습니다. Claude Code 
 ```
 /madr          # 인터랙티브: 세션 분석 후 생성할 ADR 선택
 /madr scan     # 빠른 스캔: 파일 작성 없이 탐지된 결정만 표시
-/madr init     # 현재 프로젝트에 docs/decisions/ 디렉토리 초기화
+/madr init     # docs/decisions/ 초기화, ADR 인덱스 생성, CLAUDE.md에 셋업 블록 주입
 ```
 
 ## 작동 원리
@@ -72,7 +72,8 @@ Phase 1: 탐지 (병렬)
 
 Phase 2: 검증 (순차)
   └─ duplicate-checker (Haiku)
-     └─ 기존 docs/decisions/*.md 와 제안 내용 비교
+     └─ docs/decisions/README.md 인덱스 기반 검증 (상태 인식)
+        → 활성(Accepted/Proposed) ADR만 비교 대상
         → 각 항목을 분류: 신규 / 업데이트 / 대체 / 중복
 
 Phase 3: 선택 (인터랙티브)
@@ -81,7 +82,8 @@ Phase 3: 선택 (인터랙티브)
 
 Phase 4: 작성 (병렬)
   └─ madr-writer (Sonnet) × N
-     └─ docs/decisions/ 에 NNNN-kebab-case-title.md 생성 또는 수정
+     ├─ docs/decisions/ 에 NNNN-kebab-case-title.md 생성 또는 수정
+     └─ docs/decisions/README.md 인덱스 자동 재생성
 ```
 
 ## 출력 형식
@@ -90,6 +92,7 @@ ADR 파일은 [MADR 4.0](https://github.com/adr/madr) 템플릿을 따릅니다:
 
 ```
 docs/decisions/
+├── README.md                          # 자동 생성되는 ADR 인덱스 (상태 테이블)
 ├── 0001-react-프론트엔드-채택.md
 ├── 0002-repository-패턴-도입.md
 └── 0003-vitest-테스트-도구-선택.md
@@ -165,27 +168,37 @@ Chosen option: "React", because 팀 경험과 생태계가 가장 풍부하기 �
 
 ## 헬퍼 스크립트
 
-두 가지 bash 스크립트가 포함되어 있어 직접 사용하거나 다른 도구와 연동할 수 있습니다:
-
 ```bash
 # 특정 프로젝트의 세션 JSONL 로그 탐색
 ./scripts/find-session-logs.sh /path/to/project [최대-시간-범위]
 
 # 세션 JSONL 파일에서 대화 텍스트 추출
 ./scripts/extract-decisions.sh ~/.claude/projects/.../session.jsonl [최대-라인-수]
+
+# docs/decisions/README.md ADR 인덱스 테이블 생성/업데이트
+./scripts/update-adr-index.sh [adr-디렉토리]
+
+# CLAUDE.md에 madr-gen 셋업 블록 주입/업데이트
+./scripts/setup-claude-md.sh [프로젝트-디렉토리] [adr-디렉토리]
 ```
 
 ## 권장 워크플로우
 
-프로젝트의 `CLAUDE.md`에 다음 내용을 추가하면 세션 종료 시 자동으로 안내됩니다:
+프로젝트에서 `/madr init`을 한 번 실행하세요. 이 명령은:
+
+1. `docs/decisions/` 디렉토리 생성
+2. 내부에 `README.md` 인덱스 생성
+3. `CLAUDE.md`에 셋업 블록 자동 주입:
 
 ```markdown
-## 세션 워크플로우
-중요한 변경사항이 있는 세션을 종료하기 전에 `/madr` 를 실행해서
-이번 세션에서 내린 아키텍처 결정을 문서화하세요.
+<!-- madr-gen:setup:start -->
+## [IMPORTANT] Architecture Decisions
+Read `docs/decisions/README.md` for the active ADR index before making architectural suggestions.
+Before ending a session with significant architectural changes, run `/madr` to document decisions.
+<!-- madr-gen:setup:end -->
 ```
 
-이렇게 하면 `docs/decisions/` 가 항상 최신 상태로 유지되어 다음 세션이나 팀원들이 왜 그런 선택을 했는지 이해할 수 있습니다.
+init 후, 이후 세션에서는 자동으로 ADR 인덱스를 읽고 세션 종료 전 `/madr` 실행을 안내합니다.
 
 ## 실전 활용 시나리오
 
@@ -202,8 +215,8 @@ Chosen option: "React", because 팀 경험과 생태계가 가장 풍부하기 �
 1. 기존에 Redux를 쓰다가 Zustand로 전환하는 작업
 2. 세션 종료 전 /madr 실행
 3. decision-detector가 "Zustand 도입" 결정 탐지
-4. duplicate-checker가 기존 0004-redux-상태관리.md 발견
-5. "supersede" 분류 → 기존 ADR 상태를 "superseded"로 업데이트 + 새 ADR 생성
+4. duplicate-checker가 README.md 인덱스에서 활성 ADR 0004-redux-상태관리.md 발견
+5. "supersede" 분류 → 기존 ADR 상태를 "superseded"로 업데이트 + 새 ADR 생성 + 인덱스 재생성
 ```
 
 ### 시나리오 3: 컨벤션 문서화
@@ -226,7 +239,9 @@ madr-gen/
 ├── skills/madr-gen/SKILL.md      # 전체 워크플로우 오케스트레이션
 ├── scripts/
 │   ├── find-session-logs.sh      # 세션 로그 탐색 스크립트
-│   └── extract-decisions.sh      # JSONL 대화 추출 스크립트
+│   ├── extract-decisions.sh      # JSONL 대화 추출 스크립트
+│   ├── update-adr-index.sh       # ADR 인덱스 (README.md) 생성기
+│   └── setup-claude-md.sh        # CLAUDE.md 셋업 블록 주입
 └── .madr-gen.json                # 기본 설정 파일
 ```
 
