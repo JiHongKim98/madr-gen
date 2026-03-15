@@ -20,7 +20,7 @@ END_MARKER="<!-- madr-gen:setup:end -->"
 
 BLOCK="$START_MARKER
 ## [IMPORTANT] Architecture Decisions
-Always read \`${ADR_DIR}/*.md\` before making architectural suggestions.
+Read \`${ADR_DIR}/README.md\` for the active ADR index before making architectural suggestions.
 Before ending a session with significant architectural changes, run \`/madr\` to document decisions.
 $END_MARKER"
 

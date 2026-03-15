@@ -30,9 +30,9 @@ Ensure the `docs/decisions/` directory exists in the project root. If not, creat
 mkdir -p docs/decisions
 ```
 
-Check for existing ADRs:
-```
-ls docs/decisions/*.md 2>/dev/null
+Generate (or regenerate) the ADR index:
+```bash
+bash scripts/update-adr-index.sh "docs/decisions"
 ```
 
 #### CLAUDE.md Setup (on `/madr init`)
@@ -48,7 +48,7 @@ The script manages a marker block in CLAUDE.md:
 ```markdown
 <!-- madr-gen:setup:start -->
 ## [IMPORTANT] Architecture Decisions
-Always read `docs/decisions/*.md` before making architectural suggestions.
+Read `docs/decisions/README.md` for the active ADR index before making architectural suggestions.
 Before ending a session with significant architectural changes, run `/madr` to document decisions.
 <!-- madr-gen:setup:end -->
 ```
@@ -70,11 +70,12 @@ git diff --stat
 git log --oneline -20
 ```
 
-#### 1b. Existing ADRs (run in parallel)
+#### 1b. Existing ADR Index (run in parallel)
 ```bash
-ls docs/decisions/*.md 2>/dev/null
+cat docs/decisions/README.md 2>/dev/null
 ```
-Read each existing ADR to understand what's already documented.
+Read the ADR index to understand what's already documented and the status of each decision.
+Only read individual ADR files when deeper context is needed for a specific match.
 
 #### 1c. Session JSONL Logs (run in parallel)
 Claude Code stores session histories as JSONL at `~/.claude/projects/<encoded-cwd>/`.
@@ -137,7 +138,11 @@ Agent(
   Git changes summary: {git_diff_stat}
   Recent commits: {git_log}
 
-  Existing ADR titles: {existing_adr_list}
+  Existing ADR index (from README.md):
+  {adr_index_table}
+
+  Note: Only ADRs with status 'Accepted' or 'Proposed' are active.
+  ADRs marked 'Superseded' or 'Deprecated' are no longer in effect.
 
   Return decisions as a JSON array following the output format in your instructions.
   Only include decisions with medium or high confidence."
@@ -152,16 +157,16 @@ The agent will return a JSON array of detected decisions with:
 
 ### Step 3: Phase 2 - Duplicate Validation (Sequential)
 
-Launch the `duplicate-checker` agent with the detected decisions and existing ADR list:
+Launch the `duplicate-checker` agent with the detected decisions and the ADR index:
 
 ```
 Agent(
   subagent_type="duplicate-checker",
   model="haiku",
-  prompt="Check these proposed decisions against existing ADRs in docs/decisions/.
+  prompt="Check these proposed decisions against existing ADRs using the index.
 
   Proposed decisions: {decisions_json}
-  Existing ADR files: {existing_files_list}
+  ADR index (from docs/decisions/README.md): {adr_index_table}
 
   Classify each as new/update/supersede/duplicate."
 )
