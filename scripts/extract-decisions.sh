@@ -16,8 +16,7 @@ if [ -z "$SESSION_FILE" ] || [ ! -f "$SESSION_FILE" ]; then
 fi
 
 if command -v jq &>/dev/null; then
-  cat "$SESSION_FILE" | \
-    jq -r '
+  jq -r '
       select(.type == "user" or .type == "assistant") |
       if .type == "user" then
         if (.message.content | type) == "string" then
@@ -40,8 +39,8 @@ if command -v jq &>/dev/null; then
           else empty end
         else empty end
       else empty end
-    ' 2>/dev/null | head -n "$MAX_LINES"
+    ' "$SESSION_FILE" 2>/dev/null | head -n "$MAX_LINES"
 else
-  # Fallback without jq: extract text content via grep
-  grep -oP '"content"\s*:\s*"[^"]*"' "$SESSION_FILE" | sed 's/"content"\s*:\s*"//;s/"$//' | head -n "$MAX_LINES"
+  # Fallback without jq: extract text content via grep (macOS/Linux compatible)
+  grep -oE '"content"[[:space:]]*:[[:space:]]*"[^"]*"' "$SESSION_FILE" | sed 's/"content"[[:space:]]*:[[:space:]]*"//;s/"$//' | head -n "$MAX_LINES"
 fi
