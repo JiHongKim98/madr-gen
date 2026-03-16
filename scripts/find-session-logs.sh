@@ -17,7 +17,7 @@ fi
 
 # Find JSONL files, optionally filtered by age
 if [ "$MAX_AGE_HOURS" -gt 0 ] 2>/dev/null; then
-  find "$SESSION_DIR" -name "*.jsonl" -mmin "-$((MAX_AGE_HOURS * 60))" -type f 2>/dev/null | sort -t/ -k1 -r
+  find "$SESSION_DIR" -name "*.jsonl" -mmin "-$((MAX_AGE_HOURS * 60))" -type f -print0 2>/dev/null | xargs -0 ls -t 2>/dev/null
 else
-  find "$SESSION_DIR" -name "*.jsonl" -type f 2>/dev/null | sort -t/ -k1 -r
+  find "$SESSION_DIR" -name "*.jsonl" -type f -print0 2>/dev/null | xargs -0 ls -t 2>/dev/null
 fi
