@@ -80,42 +80,23 @@ Only read individual ADR files when deeper context is needed for a specific matc
 #### 1c. Session JSONL Logs (run in parallel)
 Claude Code stores session histories as JSONL at `~/.claude/projects/<encoded-cwd>/`.
 
-```bash
-# Encode current directory path
-PROJECT_DIR=$(pwd)
-ENCODED=$(echo "$PROJECT_DIR" | sed 's|^/||' | sed 's|/|-|g')
-SESSION_DIR="$HOME/.claude/projects/-${ENCODED}"
+Use `find-session-logs.sh` to locate session files (single source of truth for path encoding):
 
-# Find recent session files (last 24h)
-find "$SESSION_DIR" -name "*.jsonl" -mmin -1440 -type f 2>/dev/null | sort -r | head -5
+```bash
+bash scripts/find-session-logs.sh "$(pwd)" 24
 ```
 
-For each session file, extract the user/assistant conversation text.
-Use the helper script (handles edge cases, empty filtering, jq fallback):
+For each session file, extract conversation text using `extract-decisions.sh` (single source of truth for JSONL parsing):
 
 ```bash
 bash scripts/extract-decisions.sh <session-file> 500
 ```
 
-Or inline with jq (note: `.type` is `"user"`/`"assistant"`, user content is a string, assistant content is an array):
-```bash
-cat <session-file> | jq -r '
-  select(.type == "user" or .type == "assistant") |
-  if .type == "user" then
-    if (.message.content | type) == "string" then
-      if (.message.content | length) > 0 then "## User\n" + .message.content + "\n" else empty end
-    else empty end
-  elif .type == "assistant" then
-    ([ .message.content[] | select(.type == "text") | .text ] | join("\n")) as $text |
-    if ($text | length) > 0 then "## Assistant\n" + $text + "\n" else empty end
-  else empty end
-' 2>/dev/null | head -500
-```
+> **Important:** Always use the helper scripts instead of inline jq/grep. The scripts handle macOS compatibility, user array messages, jq fallback, and edge cases consistently.
 
 **Processing strategy:**
-- 1-3 JSONL files: Read each directly
+- 1-3 JSONL files: Extract each directly
 - 4+ files: Focus on the most recent file only
-- If `jq` unavailable: script falls back to grep-based extraction
 
 #### 1d. Config (run in parallel)
 ```bash

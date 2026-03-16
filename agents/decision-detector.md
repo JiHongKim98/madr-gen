@@ -14,56 +14,26 @@ Claude Code stores session histories as JSONL files. To find and analyze them:
 
 ### 1. Locate Session Logs
 
-Session JSONL files are stored at `~/.claude/projects/<encoded-cwd>/`.
-The path encoding replaces `/` with `-`. For example:
-- Project at `/Users/foo/my-project` → `~/.claude/projects/-Users-foo-my-project/`
+Use the helper script to find session JSONL files for the current project:
 
 ```bash
-# Find session logs for the current project
-PROJECT_DIR=$(pwd)
-ENCODED=$(echo "$PROJECT_DIR" | sed 's|^/||' | sed 's|/|-|g')
-SESSION_DIR="$HOME/.claude/projects/-${ENCODED}"
-find "$SESSION_DIR" -name "*.jsonl" -mmin -1440 -type f 2>/dev/null | sort -r
+bash scripts/find-session-logs.sh "$(pwd)" 24
 ```
+
+This handles path encoding (`/` → `-`) and age filtering automatically.
 
 ### 2. Extract Conversation Content
 
-The JSONL uses `.type` = `"user"` or `"assistant"`, with content in `.message.content`.
-- User messages: `.message.content` is a **string**
-- Assistant messages: `.message.content` is an **array** of `{type: "text", text: "..."}` and `{type: "tool_use", ...}`
-
-Extract only text content (skip tool_use blocks):
+Use the helper script to extract user/assistant text from JSONL (handles both string and array content types, jq fallback, macOS compatibility):
 
 ```bash
-cat <session-file> | jq -r '
-  select(.type == "user" or .type == "assistant") |
-  if .type == "user" then
-    if (.message.content | type) == "string" then
-      if (.message.content | length) > 0 then "## User\n" + .message.content + "\n"
-      else empty end
-    elif (.message.content | type) == "array" then
-      ([ .message.content[] | select(.type == "text") | .text ] | join("\n")) as $text |
-      if ($text | length) > 0 then "## User\n" + $text + "\n" else empty end
-    else empty end
-  elif .type == "assistant" then
-    if (.message.content | type) == "string" then
-      if (.message.content | length) > 0 then "## Assistant\n" + .message.content + "\n"
-      else empty end
-    elif (.message.content | type) == "array" then
-      ([ .message.content[] | select(.type == "text") | .text ] | join("\n")) as $text |
-      if ($text | length) > 0 then "## Assistant\n" + $text + "\n" else empty end
-    else empty end
-  else empty end
-' 2>/dev/null | head -500
+bash scripts/extract-decisions.sh <session-file> 500
 ```
-
-Or use the helper script: `bash scripts/extract-decisions.sh <session-file> 500`
 
 ### 3. Processing Strategy
 
-- **Small sessions** (< 3 JSONL files): Read each directly
-- **Large sessions** (≥ 3 files or > 5000 lines): Use the extract script and focus on the most recent file
-- **If jq is unavailable**: Fall back to `grep -o '"text":"[^"]*"'` for basic extraction
+- **Small sessions** (< 3 JSONL files): Extract each directly
+- **Large sessions** (≥ 3 files or > 5000 lines): Focus on the most recent file
 
 ## What Qualifies as an Architectural Decision
 
