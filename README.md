@@ -105,6 +105,7 @@ Each file contains:
 status: accepted
 date: 2026-03-04
 decision-makers: kimjihong
+supersedes: "0001"       # optional: links to the ADR this decision replaces
 ---
 
 # Use React for Frontend

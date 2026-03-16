@@ -34,17 +34,21 @@ for file in "$ADR_DIR"/[0-9]*.md; do
   date=$(sed -n '/^---$/,/^---$/p' "$file" | grep -m1 '^date:' | sed 's/^date:[[:space:]]*//')
   date="${date:--}"
 
-  # Extract superseded-by from frontmatter (if any)
+  # Extract relationship fields from frontmatter
   superseded_by=$(sed -n '/^---$/,/^---$/p' "$file" | grep -m1 '^superseded-by:' | sed 's/^superseded-by:[[:space:]]*//' | tr -d '"')
+  supersedes=$(sed -n '/^---$/,/^---$/p' "$file" | grep -m1 '^supersedes:' | sed 's/^supersedes:[[:space:]]*//' | tr -d '"')
 
-  # Build status display
+  # Build status display with relationship info
+  # Capitalize first letter (portable - works on macOS and Linux)
+  first="$(echo "$status" | cut -c1 | tr '[:lower:]' '[:upper:]')"
+  rest="$(echo "$status" | cut -c2-)"
+  status_display="${first}${rest}"
+
   if [ -n "$superseded_by" ]; then
-    status_display="Superseded by $superseded_by"
-  else
-    # Capitalize first letter (portable - works on macOS and Linux)
-    first="$(echo "$status" | cut -c1 | tr '[:lower:]' '[:upper:]')"
-    rest="$(echo "$status" | cut -c2-)"
-    status_display="${first}${rest}"
+    status_display="$status_display (by $superseded_by)"
+  fi
+  if [ -n "$supersedes" ]; then
+    status_display="$status_display (supersedes $supersedes)"
   fi
 
   ENTRIES="${ENTRIES}| [$id]($filename) | $title | $status_display | $date |\n"

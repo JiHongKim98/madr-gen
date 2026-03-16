@@ -105,6 +105,7 @@ docs/decisions/
 status: accepted
 date: 2026-03-04
 decision-makers: kimjihong
+supersedes: "0001"       # optional: 이 결정이 대체하는 이전 ADR 번호
 ---
 
 # React를 프론트엔드 프레임워크로 채택
