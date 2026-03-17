@@ -6,7 +6,7 @@ triggers:
   - "decision record"
   - "document decisions"
   - "adr"
-allowed-tools: Bash(git *), Bash(ls *), Bash(find *), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
+allowed-tools: Bash(git *), Bash(ls *), Bash(find *), Bash(bash *), Read, Write, Edit, Glob, Grep, Agent, AskUserQuestion
 ---
 
 # mADR Generator Skill
@@ -19,6 +19,16 @@ This skill implements a 3-phase pipeline:
 1. **Phase 1 - Detection** (Parallel): Analyze session context to detect architectural decisions
 2. **Phase 2 - Validation** (Sequential): Check proposals against existing ADRs
 3. **Phase 3 - Execution** (Interactive): Present options and write selected ADRs
+
+## Subcommand Routing
+
+Parse the user's input to determine which subcommand was invoked:
+
+- **`/madr`** (no args): Run the full interactive pipeline (Steps 0–6)
+- **`/madr scan`**: Run Steps 0–3 only (detect + validate), then display results without writing files. Skip Steps 4–6.
+- **`/madr init`**: Run Step 0 only (create directory, generate index, inject CLAUDE.md setup block), then stop.
+
+If the argument doesn't match `scan` or `init`, treat it as the default interactive mode.
 
 ## Step-by-Step Workflow
 
