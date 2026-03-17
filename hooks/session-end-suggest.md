@@ -1,9 +1,11 @@
 ---
-description: Hook that triggers at session end to suggest mADR updates based on session activity
+description: "[PLANNED] Hook concept for session-end mADR suggestions (not yet functional)"
 trigger: session-end
 ---
 
-# Session End - mADR Suggestion Hook
+# Session End - mADR Suggestion Hook (Planned)
+
+> **Status: Not yet functional.** Claude Code plugins do not currently support lifecycle hooks. This file documents the intended design for when native hook support becomes available. Use `/madr init` to set up CLAUDE.md reminders as the current alternative.
 
 This hook concept enables automatic mADR suggestions when a Claude Code session ends.
 
