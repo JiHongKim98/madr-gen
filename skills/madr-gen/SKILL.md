@@ -30,6 +30,22 @@ Parse the user's input to determine which subcommand was invoked:
 
 If the argument doesn't match `scan` or `init`, treat it as the default interactive mode.
 
+## Error Handling
+
+Each step can fail. Handle failures gracefully instead of silently continuing:
+
+| Failure Case | Action |
+|-------------|--------|
+| Session JSONL files not found | Warn user, continue with git-only analysis |
+| Git not initialized | Warn user, continue with session-only analysis |
+| `jq` not available | Script falls back to grep-based extraction automatically |
+| decision-detector returns no decisions | Inform user "No architectural decisions detected in this session", stop |
+| decision-detector returns invalid JSON | Strip markdown code fences (` ```json ... ``` `), retry parse. If still invalid, report error and stop |
+| duplicate-checker returns invalid JSON | Same as above |
+| `docs/decisions/` not writable | Report permission error, stop |
+
+**JSON validation:** After each agent returns, strip any surrounding markdown code fences and validate the result is a parseable JSON array. If the result contains explanatory text outside the JSON, extract only the JSON array portion.
+
 ## Step-by-Step Workflow
 
 ### Step 0: Initialize
