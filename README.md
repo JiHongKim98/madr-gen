@@ -210,6 +210,8 @@ madr-gen/
 │   ├── decision-detector.md      # Detects decisions from session + git
 │   ├── duplicate-checker.md      # Prevents duplicate ADRs
 │   └── madr-writer.md            # Writes MADR 4.0 formatted files
+├── hooks/
+│   └── session-end-suggest.md    # Planned: auto-suggest on session end
 ├── skills/madr-gen/SKILL.md      # Full workflow orchestration
 ├── scripts/
 │   ├── find-session-logs.sh      # Session log discovery

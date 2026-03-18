@@ -24,9 +24,10 @@ Before ending a session with significant architectural changes, consider running
 ## mADR Format
 
 This plugin follows [MADR 4.0](https://github.com/adr/madr) format:
-- Files stored in `docs/decisions/`
+- Files stored in `docs/decisions/` with auto-generated `README.md` index
 - Named as `NNNN-kebab-case-title.md` (e.g., `0001-use-react-for-frontend.md`)
 - Contains: Context, Decision Drivers, Considered Options, Decision Outcome, Consequences
+- Supersession uses bidirectional linking: new ADR has `supersedes: "NNNN"`, old ADR gets `superseded-by: "NNNN"`
 
 ## Configuration
 

@@ -237,6 +237,8 @@ madr-gen/
 │   ├── decision-detector.md      # 세션 + git에서 결정 탐지
 │   ├── duplicate-checker.md      # 중복 ADR 방지
 │   └── madr-writer.md            # MADR 4.0 형식 파일 작성
+├── hooks/
+│   └── session-end-suggest.md    # 예정: 세션 종료 시 자동 제안
 ├── skills/madr-gen/SKILL.md      # 전체 워크플로우 오케스트레이션
 ├── scripts/
 │   ├── find-session-logs.sh      # 세션 로그 탐색 스크립트
