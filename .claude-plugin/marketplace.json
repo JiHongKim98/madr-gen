@@ -1,15 +1,31 @@
 {
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "madr-gen",
+  "version": "0.2.1",
+  "description": "Automatically analyze Claude Code sessions to detect architectural decisions and generate/update mADR documents",
   "owner": {
     "name": "JiHongKim98",
     "url": "https://github.com/JiHongKim98"
   },
-  "description": "Automatically analyze Claude Code sessions to detect architectural decisions and generate/update mADR documents",
   "plugins": [
     {
       "name": "madr-gen",
+      "version": "0.2.1",
       "description": "Analyze sessions to detect architectural decisions and generate MADR 4.0 formatted records in docs/decisions/",
-      "source": "./"
+      "author": {
+        "name": "JiHongKim98",
+        "url": "https://github.com/JiHongKim98"
+      },
+      "source": "./",
+      "category": "documentation",
+      "homepage": "https://github.com/JiHongKim98/madr-gen",
+      "tags": [
+        "madr",
+        "adr",
+        "architecture-decision-records",
+        "documentation",
+        "session-analysis"
+      ]
     }
   ]
 }

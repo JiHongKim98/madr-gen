@@ -1,12 +1,13 @@
 {
   "name": "madr-gen",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Automatically analyze Claude Code sessions to detect architectural decisions and generate/update mADR (Markdown Any Decision Records) documents",
   "author": {
     "name": "JiHongKim98",
     "url": "https://github.com/JiHongKim98"
   },
   "repository": "https://github.com/JiHongKim98/madr-gen",
+  "homepage": "https://github.com/JiHongKim98/madr-gen",
   "license": "MIT",
   "keywords": [
     "madr",
@@ -14,5 +15,6 @@
     "architecture-decision-records",
     "session-analysis",
     "documentation"
-  ]
+  ],
+  "skills": "./skills/"
 }
